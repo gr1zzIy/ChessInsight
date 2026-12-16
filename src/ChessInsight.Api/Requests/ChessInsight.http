@@ -1,0 +1,24 @@
+@baseUrl = http://localhost:5219
+
+### Health
+
+GET {{baseUrl}}/health
+Accept: application/json
+
+### Existing Player
+
+GET {{baseUrl}}/api/players/aleksey0680
+Accept: application/json
+
+GET {{baseUrl}}/api/players/cybercygan
+Accept: application/json
+
+### Missing Player
+
+GET {{baseUrl}}/api/players/zalupa_negra228
+Accept: application/json
+
+### Invalid username
+
+GET {{baseUrl}}/api/players/%20
+Accept: application/json
