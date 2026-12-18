@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ChessInsight.Api.Endpoints.Health;
 using ChessInsight.Api.Integrations.ChessCom;
 
 namespace ChessInsight.Api
@@ -20,15 +21,8 @@ namespace ChessInsight.Api
             });
             
             var app = builder.Build();
-            
-            app.MapGet("/health", () => 
-            {
-                return TypedResults.Ok(new
-                {
-                    status = "ok",
-                    service = "ChessInsight"
-                });
-            });
+
+            app.MapHealthEndpoints();
             
             app.MapGet("/api/players/{username}", GetPlayerAsync);
             
