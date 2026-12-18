@@ -1,24 +1,21 @@
 @baseUrl = http://localhost:5219
 
 ### Health
-
 GET {{baseUrl}}/health
 Accept: application/json
 
-### Existing Player
+### Existing Player (Happy Path)
+GET {{baseUrl}}/api/players/hikaru
+Accept: application/json
 
+### Existing Player (Case / Whitespace check in service)
 GET {{baseUrl}}/api/players/aleksey0680
 Accept: application/json
 
-GET {{baseUrl}}/api/players/cybercygan
+### Missing Player -> Expect 404 ProblemDetails
+GET {{baseUrl}}/api/players/chessinsight_missing_user_check
 Accept: application/json
 
-### Missing Player
-
-GET {{baseUrl}}/api/players/zalupa_negra228
-Accept: application/json
-
-### Invalid username
-
+### Invalid Username (whitespace) -> Expect 400 ProblemDetails
 GET {{baseUrl}}/api/players/%20
 Accept: application/json
