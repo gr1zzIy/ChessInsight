@@ -1,4 +1,5 @@
 using System.Text.Json;
+using ChessInsight.Api.Contracts.Players;
 using ChessInsight.Api.Integrations.ChessCom;
 
 namespace ChessInsight.Api.Endpoints.Players;
@@ -9,7 +10,12 @@ internal static class GetPlayerProfileEndpoints
         this RouteGroupBuilder group)
     {
         return group.MapGet("/{username}", HandleAsync)
-            .WithName("GetPlayerProfile");
+            .WithName("GetPlayerProfile")
+            .Produces<PlayerProfileResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status502BadGateway)
+            .ProducesProblem(StatusCodes.Status504GatewayTimeout);
     }
     
     private static async Task<IResult> HandleAsync(
@@ -40,14 +46,15 @@ internal static class GetPlayerProfileEndpoints
                 );
             }
 
-            return Results.Ok(new
-            {
-                player_id = player.PlayerId,
-                username = player.Username,
-                name = player.Name,
-                title = player.Title,
-                url = player.Url
-            });
+            var response = new PlayerProfileResponse(
+                PlayerId: player.PlayerId,
+                Username: player.Username,
+                Name: player.Name,
+                Title: player.Title,
+                Url: player.Url
+            );
+
+            return TypedResults.Ok(response);
         }
         catch (OperationCanceledException exception)
             when (!ct.IsCancellationRequested)
@@ -58,7 +65,7 @@ internal static class GetPlayerProfileEndpoints
                 username
             );
 
-            return Results.Problem(
+            return TypedResults.Problem(
                 statusCode: StatusCodes.Status504GatewayTimeout,
                 title: "Request to Chess.com API timed out"
             );
